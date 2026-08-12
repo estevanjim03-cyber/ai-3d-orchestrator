@@ -1,0 +1,81 @@
+# Model configuration for AI 3D Orchestrator
+# Maps pipeline names to their VRAM requirements and capabilities
+
+models:
+  trellis:
+    name: "Microsoft TRELLIS"
+    repo: "https://github.com/microsoft/TRELLIS"
+    license: "MIT"
+    vram_required_gb: 16
+    vram_fp16_gb: 8
+    speed: "~30s"
+    quality: "Best geometry detail"
+    strengths:
+      - "Artistic and stylized assets"
+      - "Clean topology"
+      - "MIT license (no restrictions)"
+    weaknesses:
+      - "Limited photorealism on real-world objects"
+      - "Linux only (officially)"
+    output_formats: ["glb", "obj"]
+    textures: "Baked from Gaussian output"
+
+  instantmesh:
+    name: "InstantMesh"
+    repo: "https://github.com/TencentARC/InstantMesh"
+    license: "MIT"
+    vram_required_gb: 12
+    speed: "~10s"
+    quality: "Good balance"
+    strengths:
+      - "Multi-view consistency"
+      - "Good for most objects"
+      - "MIT license"
+    weaknesses:
+      - "Less detail than TRELLIS"
+      - "No PBR materials"
+    output_formats: ["obj", "glb"]
+    textures: "Vertex colors + texture map"
+
+  triposr:
+    name: "TripoSR"
+    repo: "https://github.com/VAST-AI-Research/TripoSR"
+    license: "MIT"
+    vram_required_gb: 6
+    speed: "<1s"
+    quality: "Fast but basic"
+    strengths:
+      - "Blazing fast"
+      - "Low VRAM"
+      - "MIT license"
+    weaknesses:
+      - "Vertex colors only"
+      - "No multi-view reasoning"
+      - "Less detail"
+    output_formats: ["obj", "glb"]
+    textures: "Vertex colors only"
+
+  hunyuan3d_shape:
+    name: "Hunyuan3D-2.1 (Shape only)"
+    repo: "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1"
+    license: "Tencent Community License (no EU/UK/SK, 1M MAU cap)"
+    vram_required_gb: 10
+    speed: "~30s"
+    quality: "Best PBR textures (texture stage needs 21GB)"
+    strengths:
+      - "Holeless meshes"
+      - "PBR material maps (albedo, metallic, roughness)"
+      - "Good on real-world objects"
+    weaknesses:
+      - "Texture stage needs 21GB VRAM (won't fit 5080)"
+      - "Restrictive license (no EU/UK/SK)"
+      - "1M MAU cap"
+    output_formats: ["obj", "glb", "fbx"]
+    textures: "PBR (albedo, metallic, roughness) — needs separate texture stage"
+
+# VRAM budget for RTX 5080 (16 GB total)
+vram_budget:
+  total_gb: 16
+  os_overhead_gb: 1
+  usable_gb: 15
+  strategy: "One model at a time, swap between pipeline stages"

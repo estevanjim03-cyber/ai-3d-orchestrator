@@ -1,0 +1,28 @@
+# Docker Compose for 3DAIGC-API backend
+# This wraps the 3DAIGC-API repo's own docker-compose with our overrides
+
+version: "3.8"
+
+services:
+  backend:
+    image: 3daigc-api:latest
+    build:
+      context: ./3DAIGC-API
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./output:/app/output
+      - ./3DAIGC-API/models:/app/models  # Cache downloaded models
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    runtime: nvidia
+    restart: unless-stopped
